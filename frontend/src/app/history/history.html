@@ -1,0 +1,89 @@
+<div class="dash-page">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <!-- TOPBAR -->
+  <nav class="dash-nav">
+    <div class="container d-flex align-items-center justify-content-between">
+      <a routerLink="/" class="dash-brand">Paynexa</a>
+      <div class="d-flex align-items-center gap-3">
+        <a routerLink="/dashboard" class="dash-nav-link">Dashboard</a>
+        <a routerLink="/history"   class="dash-nav-link active">History</a>
+        <a routerLink="/send"      class="dash-nav-link">Send</a>
+        <!-- FIXED: click name → goes to profile -->
+        <a routerLink="/profile" class="user-pill" style="text-decoration:none;">
+          <div class="user-avatar">{{ auth.getCurrentUser()?.firstName?.charAt(0) }}</div>
+          <span>{{ auth.getCurrentUser()?.firstName }}</span>
+        </a>
+        <button class="btn-logout" (click)="auth.logout()">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container dash-body">
+
+    <!-- HEADER -->
+    <div class="welcome-row">
+      <div>
+        <h1 class="welcome-title">Transfer <span class="grad">History</span></h1>
+        <p class="welcome-sub">{{ transfers.length }} total transfers · ${{ totalSent | number:'1.2-2' }} total sent</p>
+      </div>
+      <a routerLink="/send" class="btn-send-dash">&#9993; New Transfer</a>
+    </div>
+
+    <!-- FILTERS -->
+    <div class="filters-row">
+      <div class="search-wrap">
+        <span class="search-icon">&#128269;</span>
+        <input type="text" class="search-input" [(ngModel)]="search"
+          (ngModelChange)="applyFilter()"
+          placeholder="Search by reference or currency..." />
+      </div>
+      <div class="status-filters">
+        @for (s of statuses; track s) {
+          <button class="filter-btn" [class.active]="filterStatus === s"
+            (click)="filterStatus = s; applyFilter()">{{ s }}</button>
+        }
+      </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="section-card">
+      @if (loading) {
+        <div class="empty-state">&#8987; Loading transfer history...</div>
+      } @else if (filtered.length === 0) {
+        <div class="empty-state">
+          <div style="font-size:2rem;margin-bottom:12px;">&#128184;</div>
+          <div>No transfers found.</div>
+        </div>
+      } @else {
+        <table class="dash-table">
+          <thead>
+            <tr>
+              <th>Reference</th>
+              <th>You Sent</th>
+              <th>Recipient Gets</th>
+              <th>Exchange Rate</th>
+              <th>Status</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (t of filtered; track t.id) {
+              <tr>
+                <td><span class="ref-num">{{ t.referenceNumber }}</span></td>
+                <td><strong>{{ t.sendAmount | number:'1.2-2' }} {{ t.sendCurrency }}</strong></td>
+                <td><span class="amount-green">{{ t.receiveAmount | number:'1.2-2' }} {{ t.receiveCurrency }}</span></td>
+                <td style="color:#8892A4;font-size:.85rem;">1 {{ t.sendCurrency }} = {{ t.exchangeRate }} {{ t.receiveCurrency }}</td>
+                <td><span class="status-badge" [ngClass]="getStatusClass(t.status)">{{ t.status }}</span></td>
+                <td style="color:#8892A4;font-size:.85rem;">{{ t.createdAt | date:'dd MMM yyyy, HH:mm' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <div class="table-footer">Showing {{ filtered.length }} of {{ transfers.length }} transfers</div>
+      }
+    </div>
+
+  </div>
+</div>

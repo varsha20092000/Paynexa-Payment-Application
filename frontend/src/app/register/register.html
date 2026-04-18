@@ -1,0 +1,123 @@
+<div class="auth-page">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <div class="auth-wrap">
+
+    <!-- LEFT PANEL -->
+    <div class="auth-left d-none d-lg-flex">
+      <a routerLink="/" class="auth-brand">Paynexa</a>
+      <div class="auth-left-badge">
+        <span class="live-dot"></span> Join 2.5M+ customers
+      </div>
+      <h2 class="auth-left-title">Start sending money<br>in 2 minutes.</h2>
+      <p class="auth-left-sub">No hidden fees. No paperwork. Just fast, secure money transfers to 150+ countries.</p>
+      <div class="auth-features">
+        <div class="auth-feature">
+          <div class="af-icon">&#9889;</div>
+          <div>
+            <div class="af-title">Instant Setup</div>
+            <div class="af-sub">Account ready in under 2 minutes</div>
+          </div>
+        </div>
+        <div class="auth-feature">
+          <div class="af-icon">&#128274;</div>
+          <div>
+            <div class="af-title">Bank-Level Security</div>
+            <div class="af-sub">256-bit SSL + FCA Licensed</div>
+          </div>
+        </div>
+        <div class="auth-feature">
+          <div class="af-icon">&#128181;</div>
+          <div>
+            <div class="af-title">Zero Transfer Fees</div>
+            <div class="af-sub">Best rates, no hidden charges</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT FORM -->
+    <div class="auth-right">
+      <a routerLink="/" class="auth-brand d-lg-none" style="display:block;text-align:center;margin-bottom:32px;">Paynexa</a>
+
+      <div class="auth-card">
+        <h1 class="auth-title">Create your account</h1>
+        <p class="auth-sub">Free to join. No credit card required.</p>
+
+        <!-- ERROR -->
+        @if (error) {
+          <div class="form-error">{{ error }}</div>
+        }
+
+        <!-- NAME ROW -->
+        <div class="field-row">
+          <div class="field-group">
+            <label class="field-label">First Name <span class="req">*</span></label>
+            <input type="text" class="field-input" [(ngModel)]="firstName" placeholder="first name" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Last Name <span class="req">*</span></label>
+            <input type="text" class="field-input" [(ngModel)]="lastName" placeholder="last name" />
+          </div>
+        </div>
+
+        <!-- EMAIL -->
+        <div class="field-group">
+          <label class="field-label">Email Address <span class="req">*</span></label>
+          <input type="email" class="field-input" [(ngModel)]="email" placeholder="you@example.com" />
+        </div>
+
+        <!-- PHONE -->
+        <div class="field-group">
+          <label class="field-label">Phone Number</label>
+          <input type="tel" class="field-input" [(ngModel)]="phone" placeholder="+971 50 000 0000" />
+        </div>
+
+        <!-- COUNTRY -->
+        <div class="field-group">
+          <label class="field-label">Country</label>
+          <select class="field-input field-select" [(ngModel)]="country">
+            <option value="">Select your country</option>
+            @for (c of countries; track c) {
+              <option [value]="c">{{ c }}</option>
+            }
+          </select>
+        </div>
+
+        <!-- PASSWORD -->
+        <div class="field-group">
+          <label class="field-label">Password <span class="req">*</span></label>
+          <div class="pass-wrap">
+            <input
+              [type]="showPass ? 'text' : 'password'"
+              class="field-input"
+              [(ngModel)]="password"
+              placeholder="Min. 6 characters"
+              (keyup.enter)="register()" />
+            <span class="pass-toggle" (click)="showPass = !showPass">
+              {{ showPass ? '&#128065;' : '&#128064;' }}
+            </span>
+          </div>
+        </div>
+
+        <!-- SUBMIT -->
+        <button class="btn-auth" (click)="register()" [disabled]="loading">
+          @if (!loading) { &#9889; Create Free Account }
+          @else { &#8987; Creating account... }
+        </button>
+
+        <div class="signup-row">
+          Already have an account? <a routerLink="/login">Sign in &#8594;</a>
+        </div>
+
+        <div class="trust-row">
+          <span class="trust-item">&#128274; SSL Encrypted</span>
+          <span class="trust-item">&#10003; FCA Licensed</span>
+          <span class="trust-item">&#128100; 2FA Protected</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

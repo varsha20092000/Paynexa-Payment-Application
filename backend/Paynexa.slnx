@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Paynexa.API/Paynexa.API.csproj" />
+  <Project Path="Paynexa.Application/Paynexa.Application.csproj" />
+  <Project Path="Paynexa.Domain/Paynexa.Domain.csproj" />
+  <Project Path="Paynexa.Infrastructure/Paynexa.Infrastructure.csproj" />
+</Solution>

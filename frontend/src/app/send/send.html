@@ -1,0 +1,246 @@
+<div class="send-page">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <!-- TOPBAR -->
+  <nav class="dash-nav">
+    <div class="container d-flex align-items-center justify-content-between">
+      <a routerLink="/" class="dash-brand">Paynexa</a>
+      <div class="d-flex align-items-center gap-3">
+        <span style="font-size:.8rem;color:#8892A4;">&#128274; Secure Transfer</span>
+        <a routerLink="/" style="color:#8892A4;font-size:.85rem;text-decoration:none;">&#x2715; Cancel</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container send-body">
+
+    <!-- STEPPER -->
+    <div class="stepper">
+      @for (s of [1,2,3,4]; track s) {
+        <div class="step-item" [class.active]="step === s" [class.done]="step > s">
+          <div class="step-circle">
+            @if (step > s) { &#10003; } @else { {{ s }} }
+          </div>
+          <span class="step-lbl">{{ ['Amount','Recipient','Review','Done'][s-1] }}</span>
+        </div>
+        @if (s < 4) { <div class="step-line" [class.done]="step > s"></div> }
+      }
+    </div>
+
+    <div class="send-layout">
+      <!-- MAIN PANEL -->
+      <div class="send-main">
+
+        <!-- ── STEP 1: AMOUNT ── -->
+        @if (step === 1) {
+          <div class="send-card">
+            <h2 class="send-title">How much to send?</h2>
+            <p class="send-sub">Enter the amount and choose your destination.</p>
+
+            <div class="field-group">
+              <label class="field-label">You Send</label>
+              <div class="amount-wrap">
+                <div class="currency-flag-badge">&#127482;&#127480; USD</div>
+                <input type="number" class="amount-input" [(ngModel)]="sendAmount" placeholder="1000" />
+              </div>
+            </div>
+
+            <div class="rate-strip">
+              <span><span class="live-dot"></span>Live Rate</span>
+              <span class="rate-val">1 USD = {{ getRate() }} {{ receiveCurrency }}</span>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label">Send To</label>
+              <select class="field-input" [(ngModel)]="receiveCurrency">
+                @for (c of currencies; track c.code) {
+                  <option [value]="c.code">{{ c.flag }} {{ c.name }} ({{ c.code }})</option>
+                }
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label">Recipient Gets</label>
+              <div class="amount-wrap">
+                <div class="currency-flag-badge">{{ getCurrencyFlag(receiveCurrency) }} {{ receiveCurrency }}</div>
+                <input type="number" class="amount-input" [value]="getReceiveAmount()" readonly style="color:#00C896" />
+              </div>
+            </div>
+
+            <div class="summary-box">
+              <div class="sum-row"><span>Transfer Fee</span><span class="free">FREE</span></div>
+              <div class="sum-row"><span>Delivery Speed</span><span style="color:#00D4FF">Instant – 24h</span></div>
+              <div class="sum-total">
+                <span>Recipient Gets</span>
+                <span style="color:#00C896;font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;">{{ getReceiveAmount() | number:'1.2-2' }} {{ receiveCurrency }}</span>
+              </div>
+            </div>
+
+            <button class="btn-next" (click)="goStep(2)">Continue to Recipient &#8594;</button>
+          </div>
+        }
+
+        <!-- ── STEP 2: RECIPIENT ── -->
+        @if (step === 2) {
+          <div class="send-card">
+            <h2 class="send-title">Who are you sending to?</h2>
+            <p class="send-sub">Choose a saved recipient or add a new one.</p>
+
+            @if (error) { <div class="form-error">{{ error }}</div> }
+
+            <!-- SAVED RECIPIENTS -->
+            @if (recipients.length > 0) {
+              <div class="field-label" style="margin-bottom:12px;">Saved Recipients</div>
+              <div class="recipients-list">
+                @for (r of recipients; track r.id) {
+                  <div class="recipient-card" [class.selected]="selectedRecipient?.id === r.id" (click)="selectRecipient(r)">
+                    <div class="recipient-avatar">{{ r.fullName?.charAt(0) }}</div>
+                    <div style="flex:1">
+                      <div class="recipient-name">{{ r.fullName }}</div>
+                      <div class="recipient-sub">{{ r.bankName || r.deliveryMethod }} · {{ r.country }}</div>
+                    </div>
+                    @if (selectedRecipient?.id === r.id) {
+                      <span class="selected-check">&#10003;</span>
+                    }
+                  </div>
+                }
+              </div>
+            }
+
+            <!-- ADD NEW -->
+            @if (!showAddRecipient) {
+              <button class="btn-add-recipient" (click)="showAddRecipient = true">+ Add New Recipient</button>
+            } @else {
+              <div class="add-recipient-form">
+                <div class="field-label" style="margin-bottom:14px;">New Recipient Details</div>
+                <div class="field-row">
+                  <div class="field-group">
+                    <label class="field-label">Full Name <span class="req">*</span></label>
+                    <input type="text" class="field-input" [(ngModel)]="newRecipient.fullName" placeholder="Mohammed Ali" />
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label">Country <span class="req">*</span></label>
+                    <select class="field-input" [(ngModel)]="newRecipient.country">
+                      <option value="">Select country</option>
+                      @for (c of countries; track c) { <option [value]="c">{{ c }}</option> }
+                    </select>
+                  </div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Delivery Method</label>
+                  <select class="field-input" [(ngModel)]="newRecipient.deliveryMethod">
+                    @for (m of deliveryMethods; track m) { <option [value]="m">{{ m }}</option> }
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Bank Name</label>
+                  <input type="text" class="field-input" [(ngModel)]="newRecipient.bankName" placeholder="Emirates NBD" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label">IBAN / Account Number</label>
+                  <input type="text" class="field-input" [(ngModel)]="newRecipient.iban" placeholder="AE07 0331 2345 6789" />
+                </div>
+                <div style="display:flex;gap:10px;margin-top:8px;">
+                  <button class="btn-save-recipient" (click)="saveNewRecipient()">Save &amp; Select</button>
+                  <button class="btn-cancel" (click)="showAddRecipient = false">Cancel</button>
+                </div>
+              </div>
+            }
+
+            <div style="display:flex;gap:12px;margin-top:24px;">
+              <button class="btn-back" (click)="goStep(1)">&#8592; Back</button>
+              <button class="btn-next" style="flex:1" (click)="goStep(3)" [disabled]="!selectedRecipient">Review Transfer &#8594;</button>
+            </div>
+          </div>
+        }
+
+        <!-- ── STEP 3: REVIEW ── -->
+        @if (step === 3) {
+          <div class="send-card">
+            <h2 class="send-title">Review &amp; Confirm</h2>
+            <p class="send-sub">Please check all details before sending.</p>
+
+            @if (error) { <div class="form-error">{{ error }}</div> }
+
+            <div class="review-box">
+              <div class="review-row"><span>You Send</span><strong>{{ sendAmount | number:'1.2-2' }} {{ sendCurrency }}</strong></div>
+              <div class="review-row"><span>Exchange Rate</span><span>1 USD = {{ getRate() }} {{ receiveCurrency }}</span></div>
+              <div class="review-row"><span>Transfer Fee</span><span style="color:#00C896;font-weight:600;">FREE</span></div>
+              <div class="review-row"><span>Recipient</span><strong>{{ selectedRecipient?.fullName }}</strong></div>
+              <div class="review-row"><span>Bank</span><span>{{ selectedRecipient?.bankName || selectedRecipient?.deliveryMethod }}</span></div>
+              <div class="review-row"><span>Country</span><span>{{ selectedRecipient?.country }}</span></div>
+              <div class="review-row"><span>Delivery Speed</span><span style="color:#00D4FF">Instant</span></div>
+              <div class="review-total">
+                <span>Recipient Gets</span>
+                <span style="color:#00C896;font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;">{{ getReceiveAmount() | number:'1.2-2' }} {{ receiveCurrency }}</span>
+              </div>
+            </div>
+
+            <div class="warning-box">
+              &#9432; By confirming you agree to our Terms of Service. Transfers cannot be reversed once processed.
+            </div>
+
+            <div style="display:flex;gap:12px;margin-top:20px;">
+              <button class="btn-back" (click)="goStep(2)">&#8592; Back</button>
+              <button class="btn-confirm" style="flex:1" (click)="confirmTransfer()" [disabled]="loading">
+                @if (!loading) { &#128274; Confirm &amp; Send {{ sendAmount | number:'1.2-2' }} USD }
+                @else { &#8987; Processing... }
+              </button>
+            </div>
+
+            <div class="secure-row">&#128274; SSL Encrypted &nbsp;&#183;&nbsp; FCA Licensed &nbsp;&#183;&nbsp; Zero Fees</div>
+          </div>
+        }
+
+        <!-- ── STEP 4: SUCCESS ── -->
+        @if (step === 4) {
+          <div class="send-card" style="text-align:center;padding:48px 36px;">
+            <div class="success-icon">&#9989;</div>
+            <h2 class="send-title" style="margin-bottom:8px;">Transfer Sent! &#127881;</h2>
+            <p class="send-sub" style="margin-bottom:24px;">
+              Your transfer of <strong>{{ sendAmount | number:'1.2-2' }} USD</strong> is on its way.<br>
+              <strong style="color:#00C896">{{ result?.receiveAmount | number:'1.2-2' }} {{ result?.receiveCurrency }}</strong> will arrive instantly.
+            </p>
+
+            <div class="track-id">{{ result?.referenceNumber }}</div>
+            <p style="font-size:.8rem;color:#8892A4;margin-bottom:28px;">Save this reference number to track your transfer</p>
+
+            <div class="progress-wrap">
+              <div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:8px;">
+                <span style="color:#00D4FF">&#10003; Processing</span>
+                <span style="color:#00D4FF">&#10003; Sent to Bank</span>
+                <span style="color:#8892A4">Delivered</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill"></div></div>
+              <p style="font-size:.75rem;color:#00D4FF;margin-top:8px;">Estimated delivery: Within 2 minutes</p>
+            </div>
+
+            <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px;">
+              <a routerLink="/dashboard" class="btn-next" style="text-decoration:none;">&#128203; Go to Dashboard</a>
+              <button class="btn-back" (click)="step=1;result=null">&#9993; Send Another</button>
+            </div>
+          </div>
+        }
+
+      </div>
+
+      <!-- SIDE PANEL -->
+      <div class="send-side">
+        <div class="side-card">
+          <p class="side-title">Why Paynexa</p>
+          <div class="side-item"><div class="side-icon cyan">&#9889;</div><div><div class="side-name">Instant Delivery</div><div class="side-sub">Most transfers in under 60 seconds, 24/7</div></div></div>
+          <div class="side-item"><div class="side-icon green">&#128181;</div><div><div class="side-name">Zero Fees</div><div class="side-sub">No transfer fees. Best exchange rates.</div></div></div>
+          <div class="side-item"><div class="side-icon purple">&#128274;</div><div><div class="side-name">Bank-Level Security</div><div class="side-sub">FCA Licensed, PCI DSS Level 1, 256-bit SSL</div></div></div>
+          <div class="side-item"><div class="side-icon gold">&#128222;</div><div><div class="side-name">24/7 Support</div><div class="side-sub">Live chat, phone and email in 12 languages</div></div></div>
+        </div>
+        <div class="rating-card">
+          <span style="color:#F5A623;font-size:1.1rem;">&#9733;</span>
+          <strong style="color:#E8F0FE;margin-left:6px;">4.9/5</strong>
+          <span style="color:#8892A4;font-size:.82rem;margin-left:6px;">on App Store · 48,000+ reviews</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,114 @@
+<div class="dash-page">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <!-- TOPBAR -->
+  <nav class="dash-nav">
+    <div class="container d-flex align-items-center justify-content-between">
+      <a routerLink="/" class="dash-brand">Paynexa</a>
+      <div class="d-flex align-items-center gap-3">
+        <a routerLink="/dashboard" class="dash-nav-link active">Dashboard</a>
+        <a routerLink="/history"   class="dash-nav-link">History</a>
+        <a routerLink="/send"      class="dash-nav-link">Send Money</a>
+        <!-- FIXED: user pill is now a clickable link to /profile -->
+        <a routerLink="/profile" class="user-pill" style="text-decoration:none;">
+          <div class="user-avatar">{{ user?.firstName?.charAt(0) }}</div>
+          <span>{{ user?.firstName }}</span>
+        </a>
+        <button class="btn-logout" (click)="auth.logout()">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container dash-body">
+
+    <!-- WELCOME -->
+    <div class="welcome-row">
+      <div>
+        <h1 class="welcome-title">Welcome back, <span class="grad">{{ user?.firstName }}!</span></h1>
+        <p class="welcome-sub">Here's your Paynexa activity overview.</p>
+      </div>
+      <a routerLink="/send" class="btn-send-dash">&#9993; Send Money</a>
+    </div>
+
+    <!-- STAT CARDS -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon cyan">&#128181;</div>
+        <div>
+          <div class="stat-label">Total Sent</div>
+          <div class="stat-value">${{ totalSent }}</div>
+          <div class="stat-sub">All time</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon purple">&#128203;</div>
+        <div>
+          <div class="stat-label">Total Transfers</div>
+          <div class="stat-value">{{ transfers.length }}</div>
+          <div class="stat-sub">All time</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">&#10003;</div>
+        <div>
+          <div class="stat-label">Completed</div>
+          <div class="stat-value">{{ completedCount }}</div>
+          <div class="stat-sub">Successfully delivered</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon gold">&#9733;</div>
+        <div>
+          <div class="stat-label">Saved in Fees</div>
+          <div class="stat-value">$0</div>
+          <div class="stat-sub">Zero fee transfers</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECENT TRANSFERS -->
+    <div class="section-card">
+      <div class="section-card-head">
+        <h2 class="section-card-title">Recent Transfers</h2>
+        <a routerLink="/history" class="view-all">View all &#8594;</a>
+      </div>
+
+      @if (loading) {
+        <div class="empty-state">&#8987; Loading transfers...</div>
+      } @else if (recentTransfers.length === 0) {
+        <div class="empty-state">
+          <div style="font-size:2rem;margin-bottom:12px;">&#128184;</div>
+          <div>No transfers yet.</div>
+          <a routerLink="/send" class="btn-send-dash" style="margin-top:16px;display:inline-block;">Send your first transfer &#8594;</a>
+        </div>
+      } @else {
+        <table class="dash-table">
+          <thead>
+            <tr><th>Reference</th><th>Amount</th><th>To</th><th>Status</th><th>Date</th></tr>
+          </thead>
+          <tbody>
+            @for (t of recentTransfers; track t.id) {
+              <tr>
+                <td><span class="ref-num">{{ t.referenceNumber }}</span></td>
+                <td><strong>{{ t.sendAmount }} {{ t.sendCurrency }}</strong></td>
+                <td><span class="currency-tag">{{ t.receiveAmount | number:'1.2-2' }} {{ t.receiveCurrency }}</span></td>
+                <td><span class="status-badge" [ngClass]="getStatusClass(t.status)">{{ t.status }}</span></td>
+                <td style="color:#8892A4;font-size:.85rem;">{{ t.createdAt | date:'dd MMM yyyy' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+
+    <!-- QUICK ACTIONS -->
+    <div class="quick-grid">
+      <a routerLink="/send"      class="quick-card"><div class="quick-icon">&#9993;</div><div class="quick-title">Send Money</div><div class="quick-sub">Transfer to 150+ countries</div></a>
+      <a routerLink="/history"   class="quick-card"><div class="quick-icon">&#128203;</div><div class="quick-title">Transfer History</div><div class="quick-sub">View all past transfers</div></a>
+      <a routerLink="/"          class="quick-card"><div class="quick-icon">&#128178;</div><div class="quick-title">Exchange Rates</div><div class="quick-sub">Live rates updated every minute</div></a>
+      <a routerLink="/profile"   class="quick-card"><div class="quick-icon">&#128100;</div><div class="quick-title">My Profile</div><div class="quick-sub">Settings and verification</div></a>
+    </div>
+
+  </div>
+</div>

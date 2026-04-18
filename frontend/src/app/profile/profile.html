@@ -1,0 +1,171 @@
+<div class="dash-page">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <!-- NAVBAR -->
+  <nav class="dash-nav">
+    <div class="container d-flex align-items-center justify-content-between">
+      <a routerLink="/" class="dash-brand">Paynexa</a>
+      <div class="d-flex align-items-center gap-3">
+        <a routerLink="/dashboard" class="dash-nav-link">Dashboard</a>
+        <a routerLink="/history"   class="dash-nav-link">History</a>
+        <a routerLink="/profile"   class="dash-nav-link active">Profile</a>
+        <button class="btn-logout" (click)="auth.logout()">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container dash-body">
+
+    <!-- HEADER -->
+    <div class="welcome-row">
+      <div>
+        <h1 class="welcome-title">My <span class="grad">Profile</span></h1>
+        <p class="welcome-sub">Manage your personal information and security settings.</p>
+      </div>
+    </div>
+
+    <div class="profile-grid">
+
+      <!-- LEFT — AVATAR + SUMMARY -->
+      <div class="profile-left">
+        <div class="section-card">
+          <div class="avatar-wrap">
+            <div class="big-avatar">{{ firstName?.charAt(0) }}{{ lastName?.charAt(0) }}</div>
+            <div class="avatar-name">{{ firstName }} {{ lastName }}</div>
+            <div class="avatar-email">{{ email }}</div>
+            <div class="verified-badge">&#10003; Verified Account</div>
+          </div>
+          <div class="profile-meta">
+            <div class="meta-row">
+              <span class="meta-icon">&#127757;</span>
+              <div>
+                <div class="meta-label">Country</div>
+                <div class="meta-val">{{ country || '—' }}</div>
+              </div>
+            </div>
+            <div class="meta-row">
+              <span class="meta-icon">&#128222;</span>
+              <div>
+                <div class="meta-label">Phone</div>
+                <div class="meta-val">{{ phone || '—' }}</div>
+              </div>
+            </div>
+            <div class="meta-row">
+              <span class="meta-icon">&#128274;</span>
+              <div>
+                <div class="meta-label">Security</div>
+                <div class="meta-val" style="color:#00C896;">BCrypt Protected</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT — FORMS -->
+      <div class="profile-right">
+
+        <!-- PERSONAL INFO FORM -->
+        <div class="section-card" style="margin-bottom:20px;">
+          <h2 class="section-card-title" style="margin-bottom:20px;">Personal Information</h2>
+
+          @if (saveSuccess) {
+            <div class="toast-success">&#10003; Profile updated successfully!</div>
+          }
+          @if (saveError) {
+            <div class="toast-error">{{ saveError }}</div>
+          }
+
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label">First Name</label>
+              <input type="text" class="field-input" [(ngModel)]="firstName" placeholder="Ahmed" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">Last Name</label>
+              <input type="text" class="field-input" [(ngModel)]="lastName" placeholder="Ali" />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Email Address</label>
+            <input type="email" class="field-input" [value]="email" readonly
+              style="opacity:.5;cursor:not-allowed;" />
+            <span class="field-hint">Email cannot be changed.</span>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Phone Number</label>
+            <input type="tel" class="field-input" [(ngModel)]="phone" placeholder="+971 50 000 0000" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Country</label>
+            <select class="field-input" [(ngModel)]="country">
+              <option value="">Select country</option>
+              @for (c of countries; track c) {
+                <option [value]="c">{{ c }}</option>
+              }
+            </select>
+          </div>
+
+          <button class="btn-save" (click)="saveProfile()" [disabled]="saving">
+            @if (!saving) { &#10003; Save Changes }
+            @else { &#8987; Saving... }
+          </button>
+        </div>
+
+        <!-- CHANGE PASSWORD FORM -->
+        <div class="section-card">
+          <h2 class="section-card-title" style="margin-bottom:20px;">Change Password</h2>
+
+          @if (passSuccess) {
+            <div class="toast-success">&#10003; Password changed successfully!</div>
+          }
+          @if (passError) {
+            <div class="toast-error">{{ passError }}</div>
+          }
+
+          <div class="field-group">
+            <label class="field-label">Current Password</label>
+            <div class="pass-wrap">
+              <input [type]="showOld ? 'text' : 'password'" class="field-input"
+                [(ngModel)]="oldPassword" placeholder="••••••••" />
+              <span class="pass-eye" (click)="showOld = !showOld">
+                {{ showOld ? '&#128065;' : '&#128064;' }}
+              </span>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">New Password</label>
+            <div class="pass-wrap">
+              <input [type]="showNew ? 'text' : 'password'" class="field-input"
+                [(ngModel)]="newPassword" placeholder="Min. 6 characters" />
+              <span class="pass-eye" (click)="showNew = !showNew">
+                {{ showNew ? '&#128065;' : '&#128064;' }}
+              </span>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Confirm New Password</label>
+            <div class="pass-wrap">
+              <input [type]="showConf ? 'text' : 'password'" class="field-input"
+                [(ngModel)]="confirmPass" placeholder="••••••••" />
+              <span class="pass-eye" (click)="showConf = !showConf">
+                {{ showConf ? '&#128065;' : '&#128064;' }}
+              </span>
+            </div>
+          </div>
+
+          <button class="btn-save btn-pass" (click)="changePassword()" [disabled]="changingPass">
+            @if (!changingPass) { &#128274; Update Password }
+            @else { &#8987; Updating... }
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,266 @@
+<div class="paynexa-page">
+
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar-custom">
+    <div class="container">
+      <div class="d-flex align-items-center justify-content-between w-100">
+        <span class="navbar-brand-text">Paynexa</span>
+        <div class="d-none d-lg-flex align-items-center">
+  <a href="#features"    class="nav-link-custom" (click)="setActive('features')"    [class.nav-active]="activeLink==='features'">Features</a>
+  <a href="#rates"       class="nav-link-custom" (click)="setActive('rates')"       [class.nav-active]="activeLink==='rates'">Exchange Rates</a>
+  <a href="#how-it-works" class="nav-link-custom" (click)="setActive('how-it-works')" [class.nav-active]="activeLink==='how-it-works'">How It Works</a>
+  <a href="#corridors"   class="nav-link-custom" (click)="setActive('corridors')"   [class.nav-active]="activeLink==='corridors'">Corridors</a>
+</div>
+        <div class="d-flex align-items-center gap-3">
+          @if (!auth.isLoggedIn()) {
+            <a routerLink="/login" class="btn-signin-nav d-none d-md-block">Sign In</a>
+            <a routerLink="/register" class="btn-nav-send">Get Started</a>
+          } @else {
+            <a routerLink="/dashboard" class="nav-link-custom">
+              &#9741; Dashboard
+            </a>
+            <a routerLink="/history" class="nav-link-custom">
+              &#128203; History
+            </a>
+            <a routerLink="/profile" class="user-pill" style="text-decoration:none;cursor:pointer;">
+  <div class="user-avatar">{{ auth.getCurrentUser()?.firstName?.charAt(0) }}</div>
+  <span class="user-name">{{ auth.getCurrentUser()?.firstName }}</span>
+</a>
+            <button class="btn-logout" (click)="auth.logout()">Logout</button>
+          }
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-6">
+          <div class="hero-badge"><span class="dot"></span>Trusted by 2.5M+ Customers Worldwide</div>
+          <h1 class="hero-h1">Send Money<br><span class="grad">Faster. Safer.</span><br>Anywhere.</h1>
+          <p class="hero-sub">Transfer money to 150+ countries with the best exchange rates, zero hidden fees, and bank-level security.</p>
+          <div class="hero-actions">
+            <button class="btn-primary-custom" (click)="scrollTo('rates')">&#9993; Start Sending</button>
+            <button class="btn-outline-custom" (click)="scrollTo('how-it-works')">&#9654; See How It Works</button>
+          </div>
+          <div class="hero-stats">
+            <div><div class="hero-stat-val">2.5M+</div><div class="hero-stat-lbl">Active Users</div></div>
+            <div class="stat-divider"></div>
+            <div><div class="hero-stat-val">150+</div><div class="hero-stat-lbl">Countries</div></div>
+            <div class="stat-divider"></div>
+            <div><div class="hero-stat-val">$0</div><div class="hero-stat-lbl">Transfer Fees</div></div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="transfer-widget">
+            <div class="tw-head">Calculate Transfer</div>
+            <div class="tw-label">You Send</div>
+            <div class="tw-input-wrap">
+              <span class="tw-flag">&#127482;&#127480;</span>
+              <span class="tw-currency">USD</span>
+              <input type="number" class="tw-amount" [(ngModel)]="sendAmount" placeholder="1,000" />
+            </div>
+            <div class="tw-rate-row">
+              <span><span class="live-dot"></span>Live Rate</span>
+              <span><span class="tw-rate-val">1 USD = {{ getRate() }} {{ receiveCurrency }}</span></span>
+            </div>
+            <div class="tw-label">Recipient Gets</div>
+            <div class="tw-input-wrap">
+              <span class="tw-flag">{{ getFlag() }}</span>
+              <span class="tw-currency">{{ receiveCurrency }}</span>
+              <input type="number" class="tw-amount" [value]="getReceiveAmount()" readonly style="color:#00C896" />
+            </div>
+            <div class="tw-label">Send To</div>
+            <div class="tw-select-wrap">
+              <select class="tw-select" [(ngModel)]="receiveCurrency">
+                @for (c of currencies; track c.code) {
+                  <option [value]="c.code">{{ c.flag }} {{ c.name }} ({{ c.code }})</option>
+                }
+              </select>
+            </div>
+            <div class="tw-summary">
+              <div class="tw-fee-row"><span>Transfer Fee</span><span class="tw-fee-free">FREE</span></div>
+              <div class="tw-fee-row"><span>Delivery Speed</span><span class="tw-fee-speed">Instant – 24h</span></div>
+              <div class="tw-total-row">
+                <span class="tw-total-label">Recipient Gets</span>
+                <div><span class="tw-total-val">{{ getReceiveAmount() | number:'1.2-2' }}</span><span class="tw-total-cur"> {{ receiveCurrency }}</span></div>
+              </div>
+            </div>
+            <button class="btn-send-now" (click)="sendMoney()" [disabled]="loading">
+              @if (!loading) { &#9993; Send Now — It's Free } @else { &#8987; Processing... }
+            </button>
+            @if (error) { <div class="error-box">{{ error }}</div> }
+            @if (result) {
+              <div class="result-box">
+                <div style="text-align:center;font-size:1.5rem;margin-bottom:8px;">&#9989;</div>
+                <div class="result-title">Transfer Successful!</div>
+                <div class="result-row"><span>Reference</span><span class="ref-num">{{ result.referenceNumber }}</span></div>
+                <div class="result-row"><span>You Sent</span><span>{{ result.sendAmount }} {{ result.sendCurrency }}</span></div>
+                <div class="result-row"><span>Recipient Gets</span><span class="big-green">{{ result.receiveAmount }} {{ result.receiveCurrency }}</span></div>
+              </div>
+            }
+            <div class="tw-secure">&#128274; 256-bit SSL &nbsp;&#183;&nbsp; FCA Licensed &nbsp;&#183;&nbsp; Zero Fees</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CORRIDORS -->
+  <section class="corridor-section" id="corridors">
+    <div class="corridor-label">Sending To 150+ Countries Including</div>
+    <div class="corridor-fade">
+      <div class="corridor-track">
+        @for (c of corridors; track c.name + 'a') { <div class="corridor-pill">{{ c.flag }} {{ c.name }}</div> }
+        @for (c of corridors; track c.name + 'b') { <div class="corridor-pill">{{ c.flag }} {{ c.name }}</div> }
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features-section" id="features">
+    <div class="container">
+      <div class="text-center mb-5">
+        <span class="section-badge">Why Paynexa</span>
+        <h2 class="section-h2">Built for the Modern Global Citizen</h2>
+        <p class="section-sub mx-auto">Everything you need to send money confidently, quickly, and affordably.</p>
+      </div>
+      <div class="row g-4">
+        @for (f of features; track f.title) {
+          <div class="col-md-6 col-lg-4">
+            <div class="feature-card">
+              <div class="feature-icon-wrap" [ngClass]="f.iconClass">{{ f.icon }}</div>
+              <h3>{{ f.title }}</h3><p>{{ f.desc }}</p>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="stats-banner">
+    <div class="container"><div class="row g-0">
+      <div class="col-6 col-md-3"><div class="stat-item"><div class="stat-num">2.5M+</div><div class="stat-desc">Happy Customers</div></div></div>
+      <div class="col-6 col-md-3"><div class="stat-item"><div class="stat-num">$8.2B+</div><div class="stat-desc">Transferred Yearly</div></div></div>
+      <div class="col-6 col-md-3"><div class="stat-item"><div class="stat-num">150+</div><div class="stat-desc">Countries Served</div></div></div>
+      <div class="col-6 col-md-3"><div class="stat-item"><div class="stat-num">4.9&#9733;</div><div class="stat-desc">App Store Rating</div></div></div>
+    </div></div>
+  </section>
+
+  <!-- RATES TABLE -->
+  <section class="rates-section" id="rates">
+    <div class="container">
+      <div class="row align-items-center mb-5">
+        <div class="col"><span class="section-badge">Live Rates</span><h2 class="section-h2">Today's Exchange Rates</h2><p class="section-sub">Real-time rates. No hidden markups.</p></div>
+        <div class="col-auto"><span style="font-size:.8rem;color:#8892A4;"><span class="live-dot"></span>Updated just now</span></div>
+      </div>
+      <div style="border-radius:20px;overflow:hidden;">
+        <table class="rates-table">
+          <thead><tr><th>Currency</th><th>Rate (1 USD)</th><th>Fee</th><th>Speed</th><th></th></tr></thead>
+          <tbody>
+            @for (r of rates; track r.currency) {
+              <tr>
+                <td><span class="rate-flag">{{ getCurrencyFlag(r.currency) }}</span><strong>{{ r.currency }}</strong></td>
+                <td><strong>{{ r.rate }}</strong></td>
+                <td><span style="color:#00C896;font-weight:600;">FREE</span></td>
+                <td style="color:#8892A4;">Instant</td>
+                <td><button class="rate-btn" (click)="selectRate(r.currency)">Send</button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEPS -->
+  <section class="steps-section" id="how-it-works">
+    <div class="container"><div class="row g-5">
+      <div class="col-lg-5">
+        <span class="section-badge">Simple Process</span>
+        <h2 class="section-h2">Send Money in 3 Easy Steps</h2>
+        <p class="section-sub">No paperwork. No branch visits. No waiting in lines.</p>
+      </div>
+      <div class="col-lg-7">
+        @for (s of steps; track s.num) {
+          <div class="step-card"><div class="step-number">{{ s.num }}</div><div><h3>{{ s.title }}</h3><p>{{ s.desc }}</p></div></div>
+          @if (!$last) { <div class="step-line"></div> }
+        }
+      </div>
+    </div></div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="testimonials-section">
+    <div class="container">
+      <div class="text-center mb-5"><span class="section-badge">Customer Stories</span><h2 class="section-h2">Loved by Millions</h2></div>
+      <div class="row g-4">
+        @for (t of testimonials; track t.name) {
+          <div class="col-md-6 col-lg-4">
+            <div class="testimonial-card">
+              <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+              <p class="testimonial-text">"{{ t.text }}"</p>
+              <div class="d-flex align-items-center gap-3">
+                <div class="t-avatar" [style]="t.avatarStyle">{{ t.initials }}</div>
+                <div><div class="t-name">{{ t.name }}</div><div class="t-loc">{{ t.loc }}</div></div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- TRUST -->
+  <section class="trust-section">
+    <div class="container">
+      <div class="text-center mb-4"><h2 class="section-h2" style="font-size:1.8rem;">Licensed. Regulated. Trusted.</h2></div>
+      <div class="row g-3">
+        @for (t of trustItems; track t.title) {
+          <div class="col-md-6 col-lg-3">
+            <div class="trust-item"><span class="trust-icon">{{ t.icon }}</span><div><h4>{{ t.title }}</h4><p>{{ t.desc }}</p></div></div>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      <div class="row g-5">
+        <div class="col-lg-4">
+          <div class="footer-brand"><span>Paynexa</span></div>
+          <p class="footer-sub">The world's most trusted remittance platform. Send money home fast, safe, and free.</p>
+        </div>
+        <div class="col-6 col-lg-2"><div class="footer-heading">Product</div><a href="#" class="footer-link">Send Money</a><a href="#" class="footer-link">Exchange Rates</a><a href="#" class="footer-link">Business</a></div>
+        <div class="col-6 col-lg-2"><div class="footer-heading">Company</div><a href="#" class="footer-link">About Us</a><a href="#" class="footer-link">Careers</a><a href="#" class="footer-link">Contact</a></div>
+        <div class="col-6 col-lg-2"><div class="footer-heading">Support</div><a href="#" class="footer-link">Help Center</a><a href="#" class="footer-link">Track Transfer</a><a href="#" class="footer-link">Security</a></div>
+      </div>
+      <div class="footer-bottom">
+        <p style="font-size:.8rem;color:#8892A4;margin:0;">&#169; 2026 Paynexa Ltd. All rights reserved. FCA Licensed.</p>
+        <div class="footer-legal"><a href="#">Privacy Policy</a><a href="#">Terms of Service</a></div>
+      </div>
+    </div>
+  </footer>
+
+  <app-chat></app-chat>
+
+  <!-- Extra navbar styles -->
+  <style>
+    .user-pill { display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:50px;padding:5px 14px 5px 6px; }
+    .user-avatar { width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#00D4FF,#7C3AED);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#000; }
+    .user-name { font-size:.875rem;font-weight:500;color:#E8F0FE; }
+    .btn-logout { background:transparent;border:1px solid rgba(239,68,68,.3);color:#F87171;padding:7px 16px;border-radius:50px;font-size:.8rem;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif; }
+    .btn-logout:hover { background:rgba(239,68,68,.1); }
+    .btn-signin-nav { background:transparent;color:#E8F0FE;border:1px solid rgba(255,255,255,.15);padding:9px 22px;border-radius:50px;font-size:.875rem;cursor:pointer;text-decoration:none;font-family:'DM Sans',sans-serif; }
+  </style>
+
+</div>
